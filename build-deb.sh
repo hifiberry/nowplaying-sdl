@@ -27,6 +27,18 @@ VERSION=$(dpkg-parsechangelog -S Version)
 echo "Package version: $VERSION"
 echo ""
 
+# Check if DIST is set by environment variable
+if [ -n "$DIST" ]; then
+    echo "Using distribution from DIST environment variable: $DIST"
+    CHROOT="${DIST}-amd64-sbuild"
+    DIST_ARG="--dist=$DIST"
+    CHROOT_ARG="--chroot=$CHROOT"
+else
+    echo "No DIST environment variable set, using sbuild default"
+    DIST_ARG=""
+    CHROOT_ARG=""
+fi
+
 # Clean previous build artifacts
 echo "Cleaning previous build artifacts..."
 debian/rules clean || true
@@ -35,7 +47,13 @@ echo ""
 
 # Build the package
 echo "Building package..."
-dpkg-buildpackage -us -uc -b
+sbuild \
+    --chroot-mode=unshare \
+    --no-clean-source \
+    --enable-network \
+    $DIST_ARG \
+    $CHROOT_ARG \
+    --verbose
 
 echo ""
 echo "==========================================="
