@@ -1,27 +1,39 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
-# Get the actual user running the system (not root)
-ACTUAL_USER="${SUDO_USER:-$USER}"
-
-if [ "$ACTUAL_USER" != "root" ] && [ -n "$ACTUAL_USER" ]; then
-    # Enable and start the user service for the actual user
-    if [ -d "/home/$ACTUAL_USER" ]; then
-        # Get the user's UID for systemctl --user
-        USER_UID=$(id -u "$ACTUAL_USER")
-        
-        # Enable the user service
-        su - "$ACTUAL_USER" -c "systemctl --user enable nowplaying-sdl.service" || true
-        
-        # Try to start it if the user session is active
-        su - "$ACTUAL_USER" -c "systemctl --user start nowplaying-sdl.service" 2>/dev/null || true
-        
-        echo "User service nowplaying-sdl.service has been enabled for user $ACTUAL_USER"
-        echo "To start it manually: systemctl --user start nowplaying-sdl.service"
-        echo "To check status: systemctl --user status nowplaying-sdl.service"
+# Remove the links of the system service that versions up to 1.0.1 installed
+if [ "$1" = "configure" ] && [ -n "$2" ] && dpkg --compare-versions "$2" lt "1.0.2~"; then
+    deb-systemd-helper purge nowplaying-sdl.service >/dev/null || true
+    # Its cover cache belongs to root, the user service could not write to it
+    rm -rf /tmp/nowplaying_sdl_cache
+    if [ -d /run/systemd/system ]; then
+        systemctl --system daemon-reload >/dev/null || true
+        systemctl --system reset-failed nowplaying-sdl.service >/dev/null 2>&1 || true
     fi
 fi
 
 #DEBHELPER#
+
+# debhelper enables the user service, but does not start it. Start it for the
+# HiFiBerry user, unless it has been disabled. Best effort; a no-op during
+# image builds, where no user manager runs.
+user_systemctl() {
+    [ -d /run/systemd/system ] || return 0
+    [ -f /etc/hifiberry.user ] || return 0
+    HB_USER=$(grep -vE '^[[:space:]]*#|^[[:space:]]*$' /etc/hifiberry.user | head -1 | tr -d '[:space:]')
+    [ -n "$HB_USER" ] && getent passwd "$HB_USER" >/dev/null 2>&1 || return 0
+    HB_UID=$(id -u "$HB_USER" 2>/dev/null) || return 0
+    [ -d "/run/user/$HB_UID" ] || return 0
+    systemd-run --uid "$HB_UID" --setenv XDG_RUNTIME_DIR="/run/user/$HB_UID" \
+        --pipe --wait --quiet --collect \
+        systemctl --user "$@" >/dev/null 2>&1
+}
+
+if [ "$1" = "configure" ]; then
+    user_systemctl daemon-reload || true
+    if user_systemctl is-enabled nowplaying-sdl.service; then
+        user_systemctl restart nowplaying-sdl.service || true
+    fi
+fi
 
 exit 0

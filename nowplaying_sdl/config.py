@@ -83,6 +83,12 @@ class Config:
         if os.path.exists(user_config):
             return user_config
         
+        # Fall back to the system config
+        if os.path.exists(self.SYSTEM_CONFIG):
+            return self.SYSTEM_CONFIG
+        
+        return None
+    
     def _load_config(self) -> Dict[str, Any]:
         """Load configuration from file"""
         config = configparser.ConfigParser()

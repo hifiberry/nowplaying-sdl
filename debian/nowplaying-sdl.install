@@ -1,2 +1,1 @@
 nowplaying_sdl.conf /usr/share/nowplaying-sdl/
-debian/nowplaying-sdl.service /usr/lib/systemd/user/
