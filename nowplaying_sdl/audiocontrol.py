@@ -538,7 +538,7 @@ class AudioControlClient:
         """
         return self.send_player_command('playpause', player_name)
     
-    def stop(self, player_name: str = None) -> bool:
+    def stop_playback(self, player_name: str = None) -> bool:
         """Stop playback
         
         Args:

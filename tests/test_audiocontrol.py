@@ -158,9 +158,12 @@ def test_toggles_a_favourite(server, client):
     assert server.paths()[-1] == "POST /api/favourites/remove"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "stop() is defined twice: the one that sends the stop command to the "
-    "player replaces the one that ends the polling"))
+def test_stop_playback_stops_the_player(server, client):
+    server.replies["POST /api/player/active/command/stop"] = {"success": True}
+    assert client.stop_playback()
+    assert server.paths()[-1] == "POST /api/player/active/command/stop"
+
+
 def test_ending_the_client_does_not_stop_the_music(server, client):
     server.replies["GET /api/now-playing"] = {"state": "playing", "song": SONG}
     client.update_interval = 0.01
