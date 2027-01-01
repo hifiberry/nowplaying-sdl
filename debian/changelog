@@ -1,4 +1,4 @@
-nowplaying-sdl (1.0.1-1) unstable; urgency=medium
+nowplaying-sdl (1.0.1) unstable; urgency=medium
 
   * Closing the display no longer stops the music
 
