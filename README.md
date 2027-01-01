@@ -82,15 +82,18 @@ dtoverlay=vc4-kms-dsi-waveshare-panel-v2,4_0_inch_c
 
 ### Systemd Service
 
-A systemd user service is provided for automatic startup:
+The package installs a systemd user service and starts it automatically:
 
 ```bash
-# Enable and start the service
-systemctl --user enable nowplaying-sdl
-systemctl --user start nowplaying-sdl
-
 # Check status
 systemctl --user status nowplaying-sdl
+
+# Switch the display off permanently
+systemctl --user mask --now nowplaying-sdl
+
+# Switch it on again
+systemctl --user unmask nowplaying-sdl
+systemctl --user start nowplaying-sdl
 ```
 
 ## Usage

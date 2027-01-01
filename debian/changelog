@@ -1,3 +1,14 @@
+nowplaying-sdl (1.0.2) unstable; urgency=medium
+
+  * Run the display only as a user service. The package also installed the
+    same service for the whole system, so two copies were started.
+  * Use /etc/nowplaying_sdl.conf if the user has no own configuration file,
+    as described in the README
+  * Do not assume that the user has the ID 1000
+  * Stop the display when the package is removed
+
+ -- HiFiBerry <info@hifiberry.com>  Fri, 01 Jan 2027 19:30:51 +0100
+
 nowplaying-sdl (1.0.1) unstable; urgency=medium
 
   * Closing the display no longer stops the music

@@ -3,6 +3,8 @@ Description=HiFiBerry Now Playing Display
 After=graphical.target sound.target
 # Note: Cannot use Requires= for system service from user service
 # The application will retry connection to audiocontrol API automatically
+# Only the player's user shows the display, not a root login
+ConditionUser=!root
 
 [Service]
 Type=simple
@@ -15,7 +17,6 @@ StandardError=journal
 # Environment for display
 Environment=DISPLAY=:0
 Environment=SDL_VIDEODRIVER=kmsdrm
-Environment=XDG_RUNTIME_DIR=/run/user/1000
 
 [Install]
 WantedBy=default.target
